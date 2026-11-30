@@ -10,7 +10,7 @@ const viagensRoutes = require('./routes/viagens');
 const checklistsRoutes = require('./routes/checklists');
 const manutencoesRoutes = require('./routes/manutencoes');
 const alertasRoutes = require('./routes/alertas');
-const authRoutes = require('./routes/auth');
+const usuariosRoutes = require('./routes/usuarios');
 
 const app = express();
 
@@ -27,6 +27,7 @@ app.use('/api/checklists', checklistsRoutes);
 app.use('/api/manutencoes', manutencoesRoutes);
 app.use('/api/alertas', alertasRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/usuarios', usuariosRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
