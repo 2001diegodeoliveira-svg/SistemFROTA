@@ -23,12 +23,14 @@ router.get('/:id', async (req, res, next) => {
 
 router.post('/', async (req, res, next) => {
   try {
-    const { nome, email, senha, telefone, perfil, ativo } = req.body;
+    const { nome, login, email, senha, telefone, perfil, ativo } = req.body;
     if (!senha || senha.length < 4) return res.status(400).json({ error: 'Senha deve ter ao menos 4 caracteres' });
+    if (!login) return res.status(400).json({ error: 'Login é obrigatório' });
     const hash = await bcrypt.hash(senha, 10);
     const created = await prisma.usuario.create({
       data: {
         nome,
+        login: login.toLowerCase(),
         email: email.toLowerCase(),
         senha: hash,
         telefone: telefone || null,
@@ -43,9 +45,10 @@ router.post('/', async (req, res, next) => {
 
 router.put('/:id', async (req, res, next) => {
   try {
-    const { nome, email, senha, telefone, perfil, ativo } = req.body;
+    const { nome, login, email, senha, telefone, perfil, ativo } = req.body;
     const data = {
       ...(nome !== undefined && { nome }),
+      ...(login !== undefined && { login: login.toLowerCase() }),
       ...(email !== undefined && { email: email.toLowerCase() }),
       ...(telefone !== undefined && { telefone }),
       ...(perfil !== undefined && { perfil }),

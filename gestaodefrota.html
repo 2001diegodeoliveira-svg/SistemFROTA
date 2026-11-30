@@ -903,6 +903,7 @@
                                 <thead>
                                     <tr class="bg-slate-50 text-slate-400 text-[11px] font-bold uppercase tracking-wider border-b border-slate-100">
                                         <th class="py-3 px-4">Nome</th>
+                                        <th class="py-3 px-4">Login</th>
                                         <th class="py-3 px-4">Email</th>
                                         <th class="py-3 px-4">Perfil</th>
                                         <th class="py-3 px-4">Telefone</th>
@@ -926,6 +927,10 @@
                             <div>
                                 <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Nome Completo</label>
                                 <input type="text" id="usu-nome" placeholder="Ex: João Silva" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Login</label>
+                                <input type="text" id="usu-login" placeholder="Ex: joao.silva" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none" required>
                             </div>
                             <div>
                                 <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Email</label>
@@ -1188,6 +1193,31 @@
             </button>
         </div>
     </main>
+
+    <!-- LOGIN OVERLAY -->
+    <div id="login-overlay" class="fixed inset-0 bg-slate-900 z-[100] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-8">
+            <div class="text-center mb-6">
+                <h1 class="font-extrabold text-2xl text-slate-900 uppercase">SGI PROTEGE</h1>
+                <span class="text-sm text-orange-500 font-bold tracking-wider uppercase">FROTA</span>
+                <p class="text-xs text-slate-400 mt-2">Acesso ao sistema</p>
+            </div>
+            <form id="form-login" onsubmit="fazerLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Login</label>
+                    <input type="text" id="login-user" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Senha</label>
+                    <input type="password" id="login-pass" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none" required>
+                </div>
+                <p id="login-error" class="text-xs text-red-600 hidden"></p>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-lg transition-all text-sm">
+                    Entrar
+                </button>
+            </form>
+        </div>
+    </div>
 
     <!-- NOTIFICAÇÃO DO SISTEMA (TOAST) -->
     <div id="toast" class="fixed top-5 right-5 bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-xl z-50 flex items-center gap-3 transition-transform translate-x-[400px] duration-300">
@@ -2797,6 +2827,7 @@
                     tbody.innerHTML += `
                         <tr class="hover:bg-slate-50/60 transition-colors">
                             <td class="py-3 px-4 font-bold text-slate-800">${u.nome}</td>
+                            <td class="py-3 px-4 font-mono text-slate-600">${u.login}</td>
                             <td class="py-3 px-4 font-mono text-slate-600">${u.email}</td>
                             <td class="py-3 px-4 font-medium text-slate-700">${u.perfil}</td>
                             <td class="py-3 px-4 text-slate-500">${u.telefone || '-'}</td>
@@ -2817,13 +2848,14 @@
         async function salvarUsuario(e) {
             e.preventDefault();
             const nome = document.getElementById('usu-nome').value;
+            const login = document.getElementById('usu-login').value;
             const email = document.getElementById('usu-email').value;
             const telefone = document.getElementById('usu-telefone').value;
             const perfil = document.getElementById('usu-perfil').value;
             const ativo = document.getElementById('usu-ativo').value === 'true';
             const senha = document.getElementById('usu-senha').value;
 
-            const payload = { nome, email, telefone, perfil, ativo };
+            const payload = { nome, login, email, telefone, perfil, ativo };
             if (senha) payload.senha = senha;
 
             try {
@@ -2863,6 +2895,7 @@
                 document.getElementById('btn-cancelar-usuario').classList.remove('hidden');
 
                 document.getElementById('usu-nome').value = u.nome;
+                document.getElementById('usu-login').value = u.login;
                 document.getElementById('usu-email').value = u.email;
                 document.getElementById('usu-telefone').value = u.telefone || '';
                 document.getElementById('usu-perfil').value = u.perfil;
@@ -2893,8 +2926,50 @@
             }
         }
 
+        // ================= AUTENTICAÇÃO =================
+
+        function checkAuth() {
+            const user = localStorage.getItem('usuario_logado');
+            const overlay = document.getElementById('login-overlay');
+            if (user) {
+                overlay.classList.add('hidden');
+            } else {
+                overlay.classList.remove('hidden');
+            }
+        }
+
+        async function fazerLogin(e) {
+            e.preventDefault();
+            const login = document.getElementById('login-user').value;
+            const senha = document.getElementById('login-pass').value;
+            const errEl = document.getElementById('login-error');
+            errEl.classList.add('hidden');
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ login, senha })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Erro ao entrar');
+                localStorage.setItem('usuario_logado', JSON.stringify(data));
+                checkAuth();
+                renderAll();
+            } catch (err) {
+                errEl.innerText = err.message;
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        function fazerLogout() {
+            localStorage.removeItem('usuario_logado');
+            checkAuth();
+        }
+
         // EXECUTA NO CARREGAMENTO INICIAL
         window.onload = function() {
+            checkAuth();
             renderAll();
         };
     </script>

@@ -130,6 +130,7 @@ model Manutencao {
 model Usuario {
   id        String   @id @default(cuid())
   nome      String
+  login     String   @unique
   email     String   @unique
   senha     String
   telefone  String?
