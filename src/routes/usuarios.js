@@ -1,11 +1,14 @@
 const express = require('express');
 const router = express.Router();
 const prisma = require('../prisma');
+const bcrypt = require('bcryptjs');
 
 router.get('/', async (req, res, next) => {
   try {
     const usuarios = await prisma.usuario.findMany({ orderBy: { createdAt: 'desc' } });
-    res.json(usuarios);
+    // não retornar senha
+    const safe = usuarios.map(u => ({ ...u, senha: undefined }));
+    res.json(safe);
   } catch (e) { next(e); }
 });
 
@@ -13,40 +16,51 @@ router.get('/:id', async (req, res, next) => {
   try {
     const u = await prisma.usuario.findUnique({ where: { id: req.params.id } });
     if (!u) return res.status(404).json({ error: 'Usuário não encontrado' });
-    res.json(u);
+    const safe = { ...u, senha: undefined };
+    res.json(safe);
   } catch (e) { next(e); }
 });
 
 router.post('/', async (req, res, next) => {
   try {
-    const { nome, email, telefone, perfil, ativo } = req.body;
+    const { nome, email, senha, telefone, perfil, ativo } = req.body;
+    if (!senha || senha.length < 4) return res.status(400).json({ error: 'Senha deve ter ao menos 4 caracteres' });
+    const hash = await bcrypt.hash(senha, 10);
     const created = await prisma.usuario.create({
       data: {
         nome,
         email: email.toLowerCase(),
+        senha: hash,
         telefone: telefone || null,
         perfil: perfil || 'Gestor',
         ativo: ativo !== undefined ? ativo : true,
       },
     });
-    res.status(201).json(created);
+    const safe = { ...created, senha: undefined };
+    res.status(201).json(safe);
   } catch (e) { next(e); }
 });
 
 router.put('/:id', async (req, res, next) => {
   try {
-    const { nome, email, telefone, perfil, ativo } = req.body;
+    const { nome, email, senha, telefone, perfil, ativo } = req.body;
+    const data = {
+      ...(nome !== undefined && { nome }),
+      ...(email !== undefined && { email: email.toLowerCase() }),
+      ...(telefone !== undefined && { telefone }),
+      ...(perfil !== undefined && { perfil }),
+      ...(ativo !== undefined && { ativo }),
+    };
+    if (senha) {
+      if (senha.length < 4) return res.status(400).json({ error: 'Senha deve ter ao menos 4 caracteres' });
+      data.senha = await bcrypt.hash(senha, 10);
+    }
     const updated = await prisma.usuario.update({
       where: { id: req.params.id },
-      data: {
-        ...(nome !== undefined && { nome }),
-        ...(email !== undefined && { email: email.toLowerCase() }),
-        ...(telefone !== undefined && { telefone }),
-        ...(perfil !== undefined && { perfil }),
-        ...(ativo !== undefined && { ativo }),
-      },
+      data,
     });
-    res.json(updated);
+    const safe = { ...updated, senha: undefined };
+    res.json(safe);
   } catch (e) { next(e); }
 });
 

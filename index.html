@@ -944,6 +944,11 @@
                                 </select>
                             </div>
                             <div>
+                                <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Senha</label>
+                                <input type="password" id="usu-senha" placeholder="Mínimo 4 caracteres" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none">
+                                <p class="text-[10px] text-slate-400 mt-1">Deixe em branco para manter a senha atual ao editar.</p>
+                            </div>
+                            <div>
                                 <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Status</label>
                                 <select id="usu-ativo" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none">
                                     <option value="true">Ativo</option>
@@ -2816,8 +2821,10 @@
             const telefone = document.getElementById('usu-telefone').value;
             const perfil = document.getElementById('usu-perfil').value;
             const ativo = document.getElementById('usu-ativo').value === 'true';
+            const senha = document.getElementById('usu-senha').value;
 
             const payload = { nome, email, telefone, perfil, ativo };
+            if (senha) payload.senha = senha;
 
             try {
                 let res;
@@ -2860,6 +2867,7 @@
                 document.getElementById('usu-telefone').value = u.telefone || '';
                 document.getElementById('usu-perfil').value = u.perfil;
                 document.getElementById('usu-ativo').value = u.ativo ? 'true' : 'false';
+                document.getElementById('usu-senha').value = '';
             } catch (err) {
                 showToast("Erro ao carregar usuário.", "error");
             }
