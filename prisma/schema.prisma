@@ -127,6 +127,19 @@ model Manutencao {
   @@map("manutencoes")
 }
 
+model Usuario {
+  id        String   @id @default(cuid())
+  nome      String
+  email     String   @unique
+  telefone  String?
+  perfil    String   @default("Gestor")
+  ativo     Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("usuarios")
+}
+
 model Alerta {
   id          String   @id @default(cuid())
   veiculoId   String   @map("veiculo_id")

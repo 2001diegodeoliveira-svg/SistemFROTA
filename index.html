@@ -175,6 +175,11 @@
                     <span>Condutores</span>
                 </button>
 
+                <button onclick="switchTab('usuarios')" data-tab="usuarios" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:bg-slate-800 hover:text-white transition-all">
+                    <i data-lucide="users" class="w-5 text-center"></i>
+                    <span>Usuários</span>
+                </button>
+
                 <button onclick="switchTab('arquitetura')" data-tab="arquitetura" class="nav-item hidden flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:bg-slate-800 hover:text-white transition-all">
                     <i data-lucide="database" class="w-5 text-center"></i>
                     <span>Banco de Dados</span>
@@ -885,7 +890,80 @@
                 </div>
             </section>
 
-            <!-- ================= ABAS: 9. FICHA INDIVIDUAL DO VEÍCULO ================= -->
+            <!-- ================= ABAS: 8. GERENCIAMENTO DE USUÁRIOS ================= -->
+            <section id="tab-usuarios" class="tab-content hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 lg:col-span-2">
+                        <div class="border-b border-slate-100 pb-4 mb-4">
+                            <h3 class="font-bold text-slate-800 text-lg">Usuários Cadastrados</h3>
+                            <p class="text-xs text-slate-400">Listagem de usuários do sistema</p>
+                        </div>
+                        <div class="overflow-x-auto no-scrollbar">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-400 text-[11px] font-bold uppercase tracking-wider border-b border-slate-100">
+                                        <th class="py-3 px-4">Nome</th>
+                                        <th class="py-3 px-4">Email</th>
+                                        <th class="py-3 px-4">Perfil</th>
+                                        <th class="py-3 px-4">Telefone</th>
+                                        <th class="py-3 px-4 text-center">Status</th>
+                                        <th class="py-3 px-4 text-right">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="usuarios-gestao-table-body" class="divide-y divide-slate-100 text-xs">
+                                    <!-- Preenchido via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 lg:col-span-1">
+                        <div class="border-b border-slate-100 pb-4 mb-4">
+                            <h3 id="usuario-form-title" class="font-bold text-slate-800 text-lg">Cadastrar Novo Usuário</h3>
+                            <p id="usuario-form-subtitle" class="text-xs text-slate-400">Registre novos usuários ou faça alterações</p>
+                        </div>
+                        <form id="form-usuario-gestao" onsubmit="salvarUsuario(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Nome Completo</label>
+                                <input type="text" id="usu-nome" placeholder="Ex: João Silva" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Email</label>
+                                <input type="email" id="usu-email" placeholder="exemplo@email.com" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Telefone</label>
+                                <input type="text" id="usu-telefone" placeholder="(65) 99999-9999" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Perfil</label>
+                                <select id="usu-perfil" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none">
+                                    <option value="Administrador">Administrador</option>
+                                    <option value="Gestor">Gestor</option>
+                                    <option value="Operador">Operador</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Status</label>
+                                <select id="usu-ativo" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none">
+                                    <option value="true">Ativo</option>
+                                    <option value="false">Inativo</option>
+                                </select>
+                            </div>
+                            <div class="flex gap-3">
+                                <button type="button" id="btn-cancelar-usuario" onclick="cancelarEdicaoUsuario()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-3 rounded-xl transition-all text-xs hidden">
+                                    Cancelar
+                                </button>
+                                <button type="submit" id="btn-submit-usuario" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl transition-all text-xs">
+                                    Cadastrar Usuário
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+
             <section id="tab-ficha-veiculo" class="tab-content hidden space-y-6">
                 <!-- Botão de Voltar ao Dashboard -->
                 <div class="flex items-center justify-between">
@@ -1211,7 +1289,7 @@
                 'checklist': 'Vistorias Técnicas de Prontidão',
                 'manutencao': 'Manutenções de Viaturas e Alertas',
                 'veiculos': 'Gerenciamento Geral de Viaturas',
-                'condutores': 'Gestão Operacional de Condutores',
+                'usuarios': 'Gestão de Usuários do Sistema',
                 'ficha-veiculo': 'Ficha Individual da Viatura',
                 'arquitetura': 'Arquitetura e Relacional do Sistema'
             };
@@ -1323,7 +1401,7 @@
             renderManutencaoTable();
             renderAlertas();
             renderVeiculosGestaoTable();
-            renderCondutoresGestaoTable();
+            renderUsuariosTable();
             
             const nowStr = new Date().toISOString().replace('T', ' ').substring(0, 16);
             if (document.getElementById('maint-entrada-data')) {
@@ -2695,6 +2773,116 @@
             setDb('db_motoristas_dc_v2', motoristas);
             showToast("Condutor removido do sistema com sucesso!");
             renderAll();
+        }
+
+        // ================= GERENCIAMENTO DE USUÁRIOS =================
+
+        let editingUsuarioId = null;
+
+        function renderUsuariosTable() {
+            const tbody = document.getElementById('usuarios-gestao-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            // Buscar usuários da API (fallback localStorage)
+            fetch('/api/usuarios').then(r => r.json()).then(usuarios => {
+                usuarios.forEach(u => {
+                    const statusClass = u.ativo ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+                    const statusTxt = u.ativo ? 'Ativo' : 'Inativo';
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-slate-50/60 transition-colors">
+                            <td class="py-3 px-4 font-bold text-slate-800">${u.nome}</td>
+                            <td class="py-3 px-4 font-mono text-slate-600">${u.email}</td>
+                            <td class="py-3 px-4 font-medium text-slate-700">${u.perfil}</td>
+                            <td class="py-3 px-4 text-slate-500">${u.telefone || '-'}</td>
+                            <td class="py-3 px-4 text-center"><span class="px-2 py-1 rounded text-[10px] font-bold ${statusClass}">${statusTxt}</span></td>
+                            <td class="py-3 px-4 text-right flex justify-end gap-2">
+                                <button onclick="carregarEdicaoUsuario('${u.id}')" class="text-blue-600 hover:text-blue-800 font-bold text-xs transition-all flex items-center gap-1"><i data-lucide="user-cog"></i> Editar</button>
+                                <button onclick="excluirUsuario('${u.id}')" class="text-red-600 hover:text-red-800 font-bold text-xs transition-all flex items-center gap-1"><i data-lucide="trash-2"></i> Excluir</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                if (window.lucide) lucide.createIcons();
+            }).catch(() => {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-slate-400">Erro ao carregar usuários.</td></tr>`;
+            });
+        }
+
+        async function salvarUsuario(e) {
+            e.preventDefault();
+            const nome = document.getElementById('usu-nome').value;
+            const email = document.getElementById('usu-email').value;
+            const telefone = document.getElementById('usu-telefone').value;
+            const perfil = document.getElementById('usu-perfil').value;
+            const ativo = document.getElementById('usu-ativo').value === 'true';
+
+            const payload = { nome, email, telefone, perfil, ativo };
+
+            try {
+                let res;
+                if (editingUsuarioId) {
+                    res = await fetch(`/api/usuarios/${editingUsuarioId}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    showToast("Usuário alterado com sucesso!");
+                    cancelarEdicaoUsuario();
+                } else {
+                    res = await fetch('/api/usuarios', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    showToast("Usuário cadastrado com sucesso!");
+                    document.getElementById('form-usuario-gestao').reset();
+                }
+                if (!res.ok) throw new Error('Erro');
+                renderUsuariosTable();
+            } catch (err) {
+                showToast("Erro ao salvar usuário.", "error");
+            }
+        }
+
+        async function carregarEdicaoUsuario(id) {
+            try {
+                const res = await fetch(`/api/usuarios/${id}`);
+                const u = await res.json();
+                editingUsuarioId = id;
+                document.getElementById('usuario-form-title').innerText = "Alterar Usuário";
+                document.getElementById('usuario-form-subtitle').innerText = `Editando: ${u.nome}`;
+                document.getElementById('btn-submit-usuario').innerText = "Salvar Alterações";
+                document.getElementById('btn-cancelar-usuario').classList.remove('hidden');
+
+                document.getElementById('usu-nome').value = u.nome;
+                document.getElementById('usu-email').value = u.email;
+                document.getElementById('usu-telefone').value = u.telefone || '';
+                document.getElementById('usu-perfil').value = u.perfil;
+                document.getElementById('usu-ativo').value = u.ativo ? 'true' : 'false';
+            } catch (err) {
+                showToast("Erro ao carregar usuário.", "error");
+            }
+        }
+
+        function cancelarEdicaoUsuario() {
+            editingUsuarioId = null;
+            document.getElementById('form-usuario-gestao').reset();
+            document.getElementById('usuario-form-title').innerText = "Cadastrar Novo Usuário";
+            document.getElementById('usuario-form-subtitle').innerText = "Registre novos usuários ou faça alterações";
+            document.getElementById('btn-submit-usuario').innerText = "Cadastrar Usuário";
+            document.getElementById('btn-cancelar-usuario').classList.add('hidden');
+        }
+
+        async function excluirUsuario(id) {
+            if (!confirm("Tem certeza que deseja excluir este usuário?")) return;
+            try {
+                await fetch(`/api/usuarios/${id}`, { method: 'DELETE' });
+                showToast("Usuário excluído com sucesso!");
+                renderUsuariosTable();
+            } catch (err) {
+                showToast("Erro ao excluir usuário.", "error");
+            }
         }
 
         // EXECUTA NO CARREGAMENTO INICIAL
