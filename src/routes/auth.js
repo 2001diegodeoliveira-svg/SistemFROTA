@@ -19,6 +19,7 @@ router.post('/login', async (req, res, next) => {
       nome: user.nome,
       login: user.login,
       perfil: user.perfil,
+      permissoes: JSON.parse(user.permissoes || '[]'),
     });
   } catch (e) { next(e); }
 });

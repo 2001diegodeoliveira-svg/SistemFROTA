@@ -23,7 +23,7 @@ router.get('/:id', async (req, res, next) => {
 
 router.post('/', async (req, res, next) => {
   try {
-    const { nome, login, email, senha, telefone, perfil, ativo } = req.body;
+    const { nome, login, email, senha, telefone, perfil, ativo, permissoes } = req.body;
     if (!senha || senha.length < 4) return res.status(400).json({ error: 'Senha deve ter ao menos 4 caracteres' });
     if (!login) return res.status(400).json({ error: 'Login é obrigatório' });
     const hash = await bcrypt.hash(senha, 10);
@@ -35,6 +35,7 @@ router.post('/', async (req, res, next) => {
         senha: hash,
         telefone: telefone || null,
         perfil: perfil || 'Gestor',
+        permissoes: permissoes ? JSON.stringify(permissoes) : '[]',
         ativo: ativo !== undefined ? ativo : true,
       },
     });
@@ -45,7 +46,7 @@ router.post('/', async (req, res, next) => {
 
 router.put('/:id', async (req, res, next) => {
   try {
-    const { nome, login, email, senha, telefone, perfil, ativo } = req.body;
+    const { nome, login, email, senha, telefone, perfil, ativo, permissoes } = req.body;
     const data = {
       ...(nome !== undefined && { nome }),
       ...(login !== undefined && { login: login.toLowerCase() }),
@@ -53,6 +54,7 @@ router.put('/:id', async (req, res, next) => {
       ...(telefone !== undefined && { telefone }),
       ...(perfil !== undefined && { perfil }),
       ...(ativo !== undefined && { ativo }),
+      ...(permissoes !== undefined && { permissoes: JSON.stringify(permissoes) }),
     };
     if (senha) {
       if (senha.length < 4) return res.status(400).json({ error: 'Senha deve ter ao menos 4 caracteres' });

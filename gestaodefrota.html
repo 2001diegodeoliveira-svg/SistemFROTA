@@ -960,6 +960,30 @@
                                     <option value="false">Inativo</option>
                                 </select>
                             </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Permissões de Acesso</label>
+                                <div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                    <label class="flex items-center gap-2 text-xs font-medium text-slate-700">
+                                        <input type="checkbox" value="dashboard" class="usu-perm rounded border-slate-300 text-blue-600"> Dashboard
+                                    </label>
+                                    <label class="flex items-center gap-2 text-xs font-medium text-slate-700">
+                                        <input type="checkbox" value="viagens" class="usu-perm rounded border-slate-300 text-blue-600"> Viagens
+                                    </label>
+                                    <label class="flex items-center gap-2 text-xs font-medium text-slate-700">
+                                        <input type="checkbox" value="checklist" class="usu-perm rounded border-slate-300 text-blue-600"> Checklists
+                                    </label>
+                                    <label class="flex items-center gap-2 text-xs font-medium text-slate-700">
+                                        <input type="checkbox" value="manutencao" class="usu-perm rounded border-slate-300 text-blue-600"> Manutenção
+                                    </label>
+                                    <label class="flex items-center gap-2 text-xs font-medium text-slate-700">
+                                        <input type="checkbox" value="veiculos" class="usu-perm rounded border-slate-300 text-blue-600"> Veículos
+                                    </label>
+                                    <label class="flex items-center gap-2 text-xs font-medium text-slate-700">
+                                        <input type="checkbox" value="condutores" class="usu-perm rounded border-slate-300 text-blue-600"> Condutores
+                                    </label>
+                                </div>
+                                <p class="text-[10px] text-slate-400 mt-1">Apenas administradores podem ver a aba Usuários.</p>
+                            </div>
                             <div class="flex gap-3">
                                 <button type="button" id="btn-cancelar-usuario" onclick="cancelarEdicaoUsuario()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-3 rounded-xl transition-all text-xs hidden">
                                     Cancelar
@@ -2854,8 +2878,9 @@
             const perfil = document.getElementById('usu-perfil').value;
             const ativo = document.getElementById('usu-ativo').value === 'true';
             const senha = document.getElementById('usu-senha').value;
+            const permissoes = Array.from(document.querySelectorAll('.usu-perm:checked')).map(cb => cb.value);
 
-            const payload = { nome, login, email, telefone, perfil, ativo };
+            const payload = { nome, login, email, telefone, perfil, ativo, permissoes };
             if (senha) payload.senha = senha;
 
             try {
@@ -2901,6 +2926,11 @@
                 document.getElementById('usu-perfil').value = u.perfil;
                 document.getElementById('usu-ativo').value = u.ativo ? 'true' : 'false';
                 document.getElementById('usu-senha').value = '';
+                // marcar permissoes
+                const perms = typeof u.permissoes === 'string' ? JSON.parse(u.permissoes || '[]') : (u.permissoes || []);
+                document.querySelectorAll('.usu-perm').forEach(cb => {
+                    cb.checked = perms.includes(cb.value);
+                });
             } catch (err) {
                 showToast("Erro ao carregar usuário.", "error");
             }
@@ -2933,8 +2963,31 @@
             const overlay = document.getElementById('login-overlay');
             if (user) {
                 overlay.classList.add('hidden');
+                aplicarPermissoes();
             } else {
                 overlay.classList.remove('hidden');
+            }
+        }
+
+        function aplicarPermissoes() {
+            const user = JSON.parse(localStorage.getItem('usuario_logado') || '{}');
+            const isAdmin = user.perfil === 'Administrador';
+            const perms = isAdmin ? ['dashboard','viagens','checklist','manutencao','veiculos','condutores','usuarios','arquitetura'] : (user.permissoes || []);
+
+            // Mostrar/ocultar nav items
+            document.querySelectorAll('.nav-item[data-tab]').forEach(btn => {
+                const tab = btn.getAttribute('data-tab');
+                if (tab === 'usuarios') {
+                    btn.classList.toggle('hidden', !isAdmin);
+                } else if (tab !== 'arquitetura') {
+                    btn.classList.toggle('hidden', !perms.includes(tab));
+                }
+            });
+
+            // Se a aba atual não é permitida, ir para dashboard
+            const currentTab = document.querySelector('.tab-content:not(.hidden)')?.id?.replace('tab-', '');
+            if (currentTab && !perms.includes(currentTab) && currentTab !== 'ficha-veiculo') {
+                switchTab('dashboard');
             }
         }
 

@@ -128,16 +128,17 @@ model Manutencao {
 }
 
 model Usuario {
-  id        String   @id @default(cuid())
-  nome      String
-  login     String   @unique
-  email     String   @unique
-  senha     String
-  telefone  String?
-  perfil    String   @default("Gestor")
-  ativo     Boolean  @default(true)
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  id          String   @id @default(cuid())
+  nome        String
+  login       String   @unique
+  email       String   @unique
+  senha       String
+  telefone    String?
+  perfil      String   @default("Gestor")
+  permissoes  String   @default("[]")
+  ativo       Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
 
   @@map("usuarios")
 }
