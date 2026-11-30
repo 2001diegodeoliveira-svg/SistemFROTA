@@ -11,6 +11,7 @@ const checklistsRoutes = require('./routes/checklists');
 const manutencoesRoutes = require('./routes/manutencoes');
 const alertasRoutes = require('./routes/alertas');
 const usuariosRoutes = require('./routes/usuarios');
+const authRoutes = require('./routes/auth');
 
 const app = express();
 
